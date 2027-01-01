@@ -84,7 +84,7 @@ body.drawer-open{overflow:hidden}
 <button class="category heroes" data-category="heroes" aria-label="Explore Everyday Heroes"><div class="category-art" aria-hidden="true"><div class="road"></div><div class="ambulance"><i></i></div></div><h3>Everyday Heroes</h3><p>Make a difference</p><span class="chevron" aria-hidden="true">›</span></button>
 <button class="category childhood" data-category="childhood" aria-label="Explore Childhood Classics"><div class="category-art" aria-hidden="true"><div class="carrom"><i></i></div></div><h3>Childhood Classics</h3><p>Relive the memories</p><span class="chevron" aria-hidden="true">›</span></button>
 </div></section>
-<section class="section" aria-labelledby="soonHeading"><div class="section-head"><h2 id="soonHeading">Coming soon</h2><button class="text-btn" data-nav="games">See the collection</button></div><div class="game-grid" id="comingGrid"></div></section>
+<section class="section" aria-labelledby="soonHeading"><div class="section-head"><h2 id="soonHeading">More games</h2><button class="text-btn" data-nav="games">See the collection</button></div><div class="game-grid" id="comingGrid"></div></section>
 <section class="purpose" id="purpose" aria-labelledby="purposeHeading"><div><h2 id="purposeHeading">A little good goes a long way.</h2><p>We're building a violence-free arcade that brings generations together. Our long-term goal is to use part of future profits to support real environmental initiatives, and share the contributions publicly once they begin.</p></div><div class="sprout" aria-hidden="true"><i></i></div></section>
 </section>
 <section id="gamesView" class="view" aria-label="Game library" hidden><header class="subhead"><h1>All games</h1><p>Discover playable games and what's planned next.</p><label class="search"><i aria-hidden="true"></i><input id="search" type="search" autocomplete="off" placeholder="Search games" aria-label="Search games"></label></header><div class="filters" role="group" aria-label="Filter games"><button class="filter" data-filter="all" aria-pressed="true">All games</button><button class="filter" data-filter="retro" aria-pressed="false">Retro Arcade</button><button class="filter" data-filter="brain" aria-pressed="false">Brain Games</button><button class="filter" data-filter="heroes" aria-pressed="false">Everyday Heroes</button><button class="filter" data-filter="childhood" aria-pressed="false">Childhood Classics</button><button class="filter" data-filter="ready" aria-pressed="false">Playable now</button></div><p class="results" id="resultCount" aria-live="polite"></p><div class="game-grid" id="libraryGrid"></div></section>
@@ -118,6 +118,7 @@ const data=[
 ['Connect the Pipes','brain','⌑','Build a working water network','Planning'],
 ['Maze Escape','brain','↳','Find your way through a maze','Navigation'],
 ['Block Puzzles','brain','▥','Fit pieces into the board','Spatial thinking'],
+['Skybound','heroes','✈','Fly relief supplies to a flood-hit valley','Navigation','games/skybound/'],
 ['Make Way','heroes','✚','Clear traffic for an ambulance','Civic awareness'],
 ['Missing Clue','heroes','?','Solve a mystery without violence','Observation'],
 ['Waste Sort','heroes','♻','Sort objects on a moving belt','Sustainability'],
@@ -143,7 +144,7 @@ function open(name,purpose=false){for(const n of ['home','games','records'])$(n+
 function route(hash,write=false){const key=hash.replace(/^#/,'');if(key.startsWith('games/')){const f=key.split('/')[1];$('search').value='';filter((cats[f]||f==='ready')?f:'all');open('games')}else if(key==='games'){$('search').value='';filter('all');open('games')}else if(key==='records')open('records');else if(key==='purpose')open('home',true);else open('home');if(write&&location.hash!==hash)history.pushState(null,'',hash)}
 document.addEventListener('click',e=>{const category=e.target.closest('[data-category]');if(category){route('#games/'+category.dataset.category,true);return}const f=e.target.closest('[data-filter]');if(f){filter(f.dataset.filter);history.replaceState(null,'','#games/'+active);return}const nav=e.target.closest('[data-nav]');if(nav){e.preventDefault();route('#'+nav.dataset.nav,true)}});
 $('search').addEventListener('input',render);window.addEventListener('popstate',()=>route(location.hash));window.addEventListener('hashchange',()=>route(location.hash));window.addEventListener('pageshow',readRecords);
-$('comingGrid').append(...['Snake','Make Way','Carrom'].map(name=>card(games.find(g=>g.name===name))));route(location.hash||'#home');
+$('comingGrid').append(...['Skybound','Snake','Make Way'].map(name=>card(games.find(g=>g.name===name))));route(location.hash||'#home');
 })();
 </script>
 </body>
