@@ -107,18 +107,18 @@ if(!ctx||!radar){$('briefText').textContent='Your browser does not support this 
 const PI=Math.PI,D=PI/180,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,wrap=x=>(x%360+360)%360,delta=(a,b)=>((a-b+540)%360)-180,fmt=x=>String(Math.round(wrap(x))%360).padStart(3,'0');
 const base={x:-450,z:-2600},home={x:base.x,z:-2850,len:1750};
 const stations=[
- ['Juneli',20,-9,'Flooding has cut off the riverside clinic. Bring clean water and medicine.'],
- ['Simal',29,19,'A landslide has blocked the only road. Deliver food and blankets.'],
- ['Kiran',40,-22,'A storm damaged the school shelter. Bring tents and repair kits.'],
- ['Himtal',50,11,'Snow has isolated hillside farms. Deliver heaters and winter clothing.'],
- ['Bansari',64,-5,'A bridge washed away. Bring water filters and emergency food.']
+ ['Juneli',20,10,'Flooding has cut off the riverside clinic. Bring clean water and medicine.'],
+ ['Simal',29,60,'A landslide has blocked the only road. Deliver food and blankets.'],
+ ['Kiran',40,180,'A storm damaged the school shelter. Bring tents and repair kits.'],
+ ['Himtal',50,235,'Snow has isolated hillside farms. Deliver heaters and winter clothing.'],
+ ['Bansari',64,312,'A bridge washed away. Bring water filters and emergency food.']
 ].map(([name,km,course,brief])=>({name,km,brief,x:home.x+km*1000*Math.sin(course*D),z:home.z+km*1000*Math.cos(course*D),len:1900}));
 const runways=[home,...stations];let dest=stations[Math.floor(Math.random()*stations.length)];
 function briefing(){
- $('briefLabel').textContent='Skybound 09 · Relief dispatch';
+ $('briefLabel').textContent='Skybound 10 · Relief dispatch';
  $('briefTitle').textContent=dest.name+' · '+dest.km+' km';
  $('briefText').textContent=dest.brief+' Land, brake to a stop and unload.';
- $('briefNote').textContent='Bearing '+fmt(bearing())+'° · Runway 000° / 180° · No deadline';
+ $('briefNote').textContent='Departure 000° · '+(dest.name==='Kiran'?'Right turn after takeoff · South': 'Route '+fmt(bearing())+'°')+' · No deadline';
  $('startAir').textContent='Start on runway';$('startGround').hidden=false;$('startGround').textContent='Another mission'
 }
 function dispatch(){dest=stations[(stations.indexOf(dest)+1+Math.floor(Math.random()*4))%5];state='ready';resetRunway();briefing();ui()}
@@ -168,6 +168,13 @@ function elevation(x,z){
  const pass=1-smooth(250,1200,Math.abs(x+450+(z+2800)*.43));
  h=mix(h,Math.min(h,Math.max(30,(z+2800)*.115)),pass*(1-smooth(1400,3000,z)))
  }
+// Gradual foothills around the departure airfield leave turning room.
+ const homeRange=Math.hypot(x-home.x,z-home.z);
+ h=Math.min(h,45+.126*homeRange);
+ if(homeRange>5900){
+ const basin=noise(x-13200,z+6400,1850);
+ if(basin>.76)h=mix(h,-8,smooth(.76,.88,basin)*smooth(5900,7600,homeRange))
+ }
  for(const r of runways){
  let dx=Math.abs(x-r.x),dz=Math.abs(z-r.z);
  if(r===home){h=mix(3,h,smooth(0,1,Math.max((dx-125)/300,(dz-r.len/2-120)/280)));continue}
@@ -196,23 +203,46 @@ function obj(pts,color,bias=0,detail=0){const v=pts[0];objects.push({pts,color,b
 const step=160,chunkSize=960,chunks=new Map();
 function groundLevel(X,Z){return elevation((Math.floor(X/step)+.5)*step,(Math.floor(Z/step)+.5)*step)}
 function buildChunk(ix,iz){
- const X=ix*960,Z=iz*960,mesh=[],trees=[],samples=[];
+ const X=ix*960,Z=iz*960,mesh=[],details=[],trees=[],samples=[];
+ const district=seed(ix+277,iz-31),urban=district>.83,farms=district>.42&&!urban;
+ const sub=(pts,color,cx,cz,bias=102)=>details.push({pts,color,cx,cz,bias});
  for(let j=-1;j<=6;j++)for(let i=-1;i<=6;i++)samples.push(elevation(X+(i+.5)*160,Z+(j+.5)*160));
  for(let j=0;j<6;j++)for(let i=0;i<6;i++){
  const k=9+i+j*8,cx=X+i*160+80,cz=Z+j*160+80,h=samples[k],n=seed(ix*6+i,iz*6+j);
  const cap=[[-80,-80],[80,-80],[80,80],[-80,80]].map(([u,v])=>p(cx+u,h,cz+v));
- let col=h<0?(n>.6?'#509ead':'#478da6'):h>1200?'#fff2dc':h>840?'#bda78f':h>105?(n>.5?'#81b640':'#99c74b'):terrainColor(cx,cz,h,n,0);
+ let col=h<0?(n>.6?'#509ead':'#478da6'):h>1200?'#fff2dc':h>840?'#bda78f':h>105?(n>.5?'#81b640':'#99c74b'):terrainColor(cx,cz,h,n,0); 
+ const open=h>0&&h<320&&!runwayAt(cx,cz,380)&&!nearVillage(cx,cz,250)&&Math.hypot(cx,cz)>4800;
+ const block=open&&urban&&i>=1&&i<=4&&j>=1&&j<=4;
+ const plot=open&&farms&&n<.68;
+ if(block)col='#87a682';
+ if(plot)col=['#ceb350','#82b346','#b9cb59','#da9c4c','#6ba764'][Math.floor(n*7)];
+ if(h<0)col=n>.55?'#4ba7b3':'#388da3';
+ function patch(u,v,w,l,c){sub([[u,v],[u+w,v],[u+w,v+l],[u,v+l]].map(([xx,zz])=>p(cx+xx,h+1,cz+zz)),c,cx,cz)}
+ if(block){
+ patch(-80,-9,160,18,'#646e72');patch(-9,-80,18,160,'#666d70');
+ for(let s of [-1,1])for(let t of [-1,1]){
+ let k=seed(cx+s,cz+t),tall=district>.946,ht=14+k*(tall?103:27),roof=tall?'#c2e0df':k>.5?'#cf653d':'#47779a';
+ for(let f of boxFaces(cx+s*43,h,cz+t*43,37,ht,42,roof,tall?'#7797a8':'#ffe2b0',tall?'#455975':'#ac8060'))sub(f.pts,f.color,cx,cz,98)
+ }
+ }else if(plot){
+ patch(-80,-80,160,6,'#e1cf94');
+ for(let k=-60;k<80;k+=35)patch(k,-70,4,143,'#779348')
+ }else if(h<0&&n>.65)patch(-42,17,68,4,'#b2e2d5');
+ else if(open&&n<.035){
+ for(const [yy,w,ht,c] of [[0,10,55,'#faf0cf'],[55,23,11,'#da523f'],[66,4,18,'#fff3d3']])
+ for(let f of boxFaces(cx,h+yy,cz,w,ht,w,c,c,c))sub(f.pts,f.color,cx,cz)
+ }
  mesh.push({pts:cap,color:col,cx,cz});
  for(let m=0;m<4;m++){
  const nh=samples[k+[-8,1,8,-1][m]];if(nh>=h)continue;
  const u=cap[m],v=cap[(m+1)%4];
  mesh.push({pts:[u,v,p(v[0],nh,v[2]),p(u[0],nh,u[2])],color:h>840?['#a78171','#796476','#eac69b','#665765'][m]:h>105?['#936c47','#60523d','#bc925a','#536037'][m]:'#678440',cx,cz,side:m})
  }
- if(h>5&&h<940&&n>.64&&!nearVillage(cx,cz,100)&&!runwayAt(cx,cz,160)){
+ if(!block&&!plot&&h>5&&h<940&&n>.64&&!nearVillage(cx,cz,100)&&!runwayAt(cx,cz,160)){
  for(let b=0;b<2;b++)trees.push([cx+130*(seed(cx+b,cz)-.5),cz+130*(seed(cz+b,cx)-.5),20+26*seed(cx,cz+b),Math.floor(n*100)+b])
  }
  }
- return {cx:X+480,cz:Z+480,mesh,trees}
+ return {cx:X+480,cz:Z+480,mesh,trees,details}
 }
 function streamWorld(){
  let ix=Math.floor(x/960),iz=Math.floor(z/960);
@@ -410,12 +440,13 @@ function distance(){return Math.hypot(dest.x-x,dest.z-z)}
 const GROUND_CLEARANCE=4.13, toKnots=v=>v*1.94384;
 function stallSpeed(){return 56-flaps*.42}function rotateSpeed(){return stallSpeed()*1.19+5}
 function agl(){return Math.max(0,y-groundLevel(x,z)-GROUND_CLEARANCE)}
-function drawRadar(){const w=180,c=90,rr=78;radar.clearRect(0,0,w,w);radar.strokeStyle='#b9dfca36';radar.lineWidth=1;for(let r=25;r<=75;r+=25){radar.beginPath();radar.arc(c,c,r,0,PI*2);radar.stroke()}radar.beginPath();radar.moveTo(c,10);radar.lineTo(c,170);radar.moveTo(10,c);radar.lineTo(170,c);radar.stroke();const a=delta(navBearing(),hdg)*D,d=clamp(navDistance()/3500*rr,9,rr);const X=c+Math.sin(a)*d,Y=c-Math.cos(a)*d;radar.fillStyle='#d8f99a';radar.beginPath();radar.arc(X,Y,7,0,PI*2);radar.fill();radar.strokeStyle='#d8f99a83';radar.beginPath();radar.moveTo(c,c);radar.lineTo(X,Y);radar.stroke();radar.fillStyle='#e8f7f0';radar.beginPath();radar.moveTo(c,c-10);radar.lineTo(c-7,c+7);radar.lineTo(c,c+4);radar.lineTo(c+7,c+7);radar.closePath();radar.fill();for(let t of traffic){let a= Math.atan2(t.X-x,t.Z-z)-hdg*D,r=Math.min(76,t.range/3500*78);radar.fillStyle='#ffac57';radar.fillRect(86+r*Math.sin(a),86-r*Math.cos(a),9,9)}}
+function drawRadar(){const w=180,c=90,rr=78;radar.clearRect(0,0,w,w);radar.strokeStyle='#b9dfca36';radar.lineWidth=1;for(let r=25;r<=75;r+=25){radar.beginPath();radar.arc(c,c,r,0,PI*2);radar.stroke()}radar.beginPath();radar.moveTo(c,10);radar.lineTo(c,170);radar.moveTo(10,c);radar.lineTo(170,c);radar.stroke();const a=delta(command(),hdg)*D,d=clamp(navDistance()/3500*rr,9,rr);const X=c+Math.sin(a)*d,Y=c-Math.cos(a)*d;radar.fillStyle='#d8f99a';radar.beginPath();radar.arc(X,Y,7,0,PI*2);radar.fill();radar.strokeStyle='#d8f99a83';radar.beginPath();radar.moveTo(c,c);radar.lineTo(X,Y);radar.stroke();radar.fillStyle='#e8f7f0';radar.beginPath();radar.moveTo(c,c-10);radar.lineTo(c-7,c+7);radar.lineTo(c,c+4);radar.lineTo(c+7,c+7);radar.closePath();radar.fill();for(let t of traffic){let a= Math.atan2(t.X-x,t.Z-z)-hdg*D,r=Math.min(76,t.range/3500*78);radar.fillStyle='#ffac57';radar.fillRect(86+r*Math.sin(a),86-r*Math.cos(a),9,9)}}
 function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);cam=camera();drawSky();let list=[],surfaces=[],structures=[];
  const ratio=cw/ch,front=(X,Z,slack=500)=>{let dx=X-cam.x,dz=Z-cam.z,dd=dx*cam.f[0]+dz*cam.f[2],side=Math.abs(dx*cam.r[0]+dz*cam.r[2]);return dd>=-slack&&dd<9900&&side<Math.max(slack,dd*(ratio*.63+.28)+slack*.4)};
 streamWorld();
  for(const c of chunks.values()){
  if(!front(c.cx,c.cz,1200)||Math.abs(c.cx-x)>9800||Math.abs(c.cz-z)>9800)continue;
+ if(Math.hypot(c.cx-x,c.cz-z)<4300)for(const f of c.details){if(front(f.cx,f.cz,240))pushFace(list,f.pts,f.color,f.bias,true)}
  for(const f of c.mesh){
  if(!front(f.cx,f.cz,260))continue;
  const d=Math.hypot(f.cx-x,f.cz-z);if(d>9400)continue;
@@ -436,35 +467,77 @@ function syncControls(){ $('throttle').value=Math.round(throttle*100);$('flaps')
 
 
 let clearance=false,rollout=false,stars=0,retrySide=0,steering=0,deviation=0,lastTurn=0,previousDir=0;
+let circuit='',reason='',badTime=0,side=1,legTime=0,departureSpoken=false,turnStarted=false;
+function command(nav=arrival()){
+ if(ground)return rollout&&Math.cos(hdg*D)<0?180:0;
+ if(circuit==='out')return nav.course;
+ if(circuit==='base')return wrap(nav.course+side*90);
+ if(circuit==='return')return wrap(nav.course+180);
+ if(airtime<6)return 0;
+ if(!nav.inbound&&dest.name==='Kiran'&&!turnStarted&&airtime<85&&Math.abs(delta(bearing(),hdg))>110)return 90;
+ if(!nav.inbound)return bearing();
+ return nav.final&&Math.abs(nav.dx)<45?nav.course:nav.aim
+}
+function clearCircuit(){
+ circuit=reason='';badTime=legTime=0;missed=false;clearance=false;radio='';radioTime=0;deviation=0
+}
+function sequence(dt,nav){
+ const along=-nav.left-dest.len/2;
+ // Estimate whether even a steep manual descent can reach the far end.
+ // No stopping-distance test. A touchdown is always judged independently.
+ const remaining=Math.max(0,nav.left+dest.len),height=y-3-GROUND_CLEARANCE;
+ const maxLoss=remaining*.27+100+Math.max(0,-vs)*2;
+ const fastestSlowdown=6.25*Math.log(Math.max(1,(speed-13)/90));
+ const why=nav.left< -dest.len-25?'Runway passed':height>maxLoss?'Too high':speed>103&&fastestSlowdown*103>remaining+100?'Too fast':'';
+ if(!circuit){
+ badTime=nav.final&&why?badTime+dt:0;
+ if(badTime<.8)return;
+ circuit='out';reason=why;side=nav.dx<0?-1:1;legTime=elapsed;until=0;clearance=false;
+ say('Go around. '+reason+'. Fly runway heading. '+(flightAltitude()>6000?'Descend gradually.':'Climb to five thousand five hundred feet.'),5);
+ return
+ }
+ if((nav.left>0&&along<0&&height<maxLoss*.7&&speed<100&&nav.angle<22)||distance()>15500){
+ clearCircuit();runIn=0;return
+ }
+ if(circuit==='out'&&along>5250&&elapsed-legTime>5){
+ circuit='base';legTime=elapsed;
+ say('Turn '+(side>0?'right':'left')+'. Heading '+fmt(command(nav)).split('').join(' '),2)
+ }else if(circuit==='base'&&nav.angle>=74&&elapsed-legTime>3){
+ circuit='return';legTime=elapsed;say('Continue turn. Heading '+fmt(command(nav)).split('').join(' '),2)
+ }else if((circuit==='return'||along>3000)&&nav.angle>146&&along>1800){
+ clearCircuit();runIn=z<dest.z?1:-1;radioTime=elapsed+6;
+ say('Prepare for another approach. Follow the heading display.',2)
+ }
+}
 function inApron(){return Math.abs(x-dest.x)<195&&Math.abs(z-dest.z)<dest.len/2+350}
 function parked(){return ground&&rollout&&inApron()&&brake&&speed===0}
 function arrival(){
  const r=dest,d=distance(),forward=runIn||(z<r.z?1:-1),course=forward>0?0:180;
  const dx=(r.x-x)*forward,left=(r.z-z)*forward-r.len/2;
- const inbound=!ground&&d<11400,final=inbound&&(d<5650||missed);
+ const inbound=!ground&&d<11400,final=inbound&&d<5650;
  const intercept=clamp(Math.atan2(dx,Math.max(340,left>4500?left-3500:left*.65))*180/PI,-48,48);
  const aim=wrap(course+intercept),turn=delta(aim,hdg),angle=Math.abs(delta(course,hdg));
  const error=y-3-GROUND_CLEARANCE-Math.max(0,left+230)*.064;
  const tolerance=Math.max(10,Math.max(0,left)*.012),sideLimit=27+Math.max(0,left)*.065;
  const aligned=final&&angle<30&&Math.abs(dx)<sideLimit+55;
  const cleared=aligned&&gear&&angle<16&&Math.abs(dx)<sideLimit+20;
- const go=final&&left< -r.len-25&&Math.abs(dx)<600;
+ const go=!!circuit;
 
 
 
  const steer=Math.abs(turn)<2?'Hold ':turn>0?'Right ':'Left ';
  const vector=steer+fmt(aim)+'°';
  const vertical=error>tolerance?'High · lower nose':error< -tolerance?'Low · raise nose':'On glide slope';
- const guide=go?'Runway passed · climb and circle back':!gear?'Lower landing gear':Math.abs(dx)>sideLimit?'Check runway alignment':toKnots(speed)>150?'Reduce speed':vertical;
+ const guide=go?'Go around':!gear?'Lower landing gear':Math.abs(dx)>sideLimit?'Check runway alignment':toKnots(speed)>150?'Reduce speed':vertical;
  return {cleared,inbound,final,aligned,guide,landed:ground&&rollout,go,turn,error,tolerance,vector,course,aim,left,dx,angle}
 }
 function guides(a){
- $('guides').hidden=state!=='flying'||!a.final;
+ $('guides').hidden=state!=='flying'||!a.final||a.go;
  if($('guides').hidden)return;
  function mark(id,axis,value,angle){
  let e=$(id);e.style[axis]=(50+44*clamp(value,-1,1))+'%';e.style.setProperty('--angle',angle+'deg');e.classList.toggle('center',value===0)
  }
- mark('blue','left',Math.abs(a.turn)<=6&&Math.abs(a.dx)<42?0:a.turn/15,a.turn<0?180:0);
+ mark('blue','left',Math.abs(delta(command(a),hdg))<=6&&Math.abs(a.dx)<42?0:delta(command(a),hdg)/15,delta(command(a),hdg)<0?180:0);
  mark('orange','top',Math.abs(a.error)<a.tolerance?0:a.error/Math.max(16,a.tolerance*3),a.error<0?-90:90)
 }
 
@@ -478,20 +551,20 @@ function ui(){
  let alt=agl(),d=distance(),br=navBearing(),nd=navDistance(),np=navPoint(),kts=toKnots(speed),vr=Math.round(toKnots(rotateSpeed())),req=assignedAltitude(),actual=flightAltitude();
  $('gearState').textContent=gearProgress>.98?'DOWN':gearProgress<.02?'UP':gear?'EXTENDING':'RETRACTING';
  $('speed').textContent=Math.round(kts);$('altitude').textContent=actual;$('heading').textContent=fmt(hdg);
- $('navArrow').style.transform='rotate('+delta(br,hdg)+'deg)';$('destInfo').textContent=np.name+' · '+(nd/1000).toFixed(1)+' km';$('destSub').textContent='Bearing '+fmt(br)+'° · AGL '+Math.round(alt*3.28084)+' ft · '+clock();
+ $('navArrow').style.transform='rotate('+delta(command(),hdg)+'deg)';$('destInfo').textContent=np.name+' · '+(nd/1000).toFixed(1)+' km';$('destSub').textContent='AGL '+Math.round(alt*3.28084)+' ft · '+clock();
 $('stickMode').textContent=drift>.25?'PITCH DRIFT':'MANUAL';
  const nav=arrival(),{final,aligned,guide,go,landed}=nav,cue=speed>=rotateSpeed()?'Lift the nose now':'Lift the nose at '+vr+' knots';
- $('notice').textContent=warning||(ground?(landed?(parked()?'Ready to unload':'Brake to a full stop'):brake?'Release brakes':cue):final?guide:drift>.25?'Pitch drifting · use stick':'Manual steering');$('notice').classList.toggle('warn',go||!!warning);
+ $('notice').textContent=go?(warning||reason+' · Go around'):warning||(ground?(landed?(parked()?'Ready to unload':'Brake to a full stop'):brake?'Release brakes':cue):final?guide:drift>.25?'Pitch drifting · use stick':'Manual steering');$('notice').classList.toggle('warn',go||!!warning);
 guides(nav);
  $('deliverBtn').hidden=!landed;
-const goal=final&&Math.abs(nav.dx)<45?nav.course:nav.inbound?nav.aim:br;
- $('phaseLabel').textContent=landed?'ATC · TOUCHDOWN':final?'ATC · FINAL APPROACH':'ATC ADVISORY';
- $('courseGoal').textContent=fmt(landed?(Math.cos(hdg*D)>0?0:180):ground?0:goal)+'° ±'+(final||landed?6:10)+'°';
- $('speedGoal').textContent=landed?'0':ground?String(vr):final?'120–140':String(targetKt);
- $('heightUnit').textContent=final||landed?'FT AGL':'ALT · FT';
- $('heightGoal').textContent=landed?'0':final?String(Math.round(Math.max(0,nav.left+230)*.064*3.28084)):String(req);
- $('config').textContent=landed?(parked()?'Unload supplies':'Idle thrust · brake'):final?(gearProgress>.94?'Gear down':'Lower gear')+' · Flaps 30° · '+(nav.left>0?(nav.left/1000).toFixed(1)+' km':'Runway'):'';
- $('speed').style.color=final?(kts>=120&&kts<=140?'#b9ff99':kts<95||kts>175?'#ff8780':'#ffcc73'):'';
+const goal=command(nav);
+ $('phaseLabel').textContent=go?'ATC · GO AROUND':landed?'ATC · TOUCHDOWN':final?'ATC · FINAL APPROACH':'ATC ADVISORY';
+ $('courseGoal').textContent=fmt(goal)+'°';
+ $('speedGoal').textContent=landed?'0':ground?String(vr):final&&!go?'120–140':String(targetKt);
+ $('heightUnit').textContent=(final&&!go)||landed?'FT AGL':'ALT · FT';
+ $('heightGoal').textContent=landed?'0':final&&!go?String(Math.round(Math.max(0,nav.left+230)*.064*3.28084)):String(req);
+ $('config').textContent=go?reason+' · '+(circuit==='out'?'Fly straight':circuit==='base'?(side>0?'Turn right':'Turn left'):'Turn inbound'):landed?(parked()?'Unload supplies':'Idle thrust · brake'):final?(gearProgress>.94?'Gear down':'Lower gear')+' · Flaps 30° · '+(nav.left>0?(nav.left/1000).toFixed(1)+' km':'Runway'):'';
+ $('speed').style.color=final&&!go?(kts>=120&&kts<=140?'#b9ff99':kts<95||kts>175?'#ff8780':'#ffcc73'):'';
  $('advice').hidden=state!=='ground'&&state!=='flying';
 
 
@@ -503,7 +576,7 @@ $('cargoHint').textContent=delivered?'Delivered':parked()?'Parked':landed?'Apply
 }
 function show(label,title,body,buttons,note){quiet();$('briefLabel').textContent=label;$('briefTitle').textContent=title;$('briefText').textContent=body;$('startAir').textContent=buttons[0];$('startGround').textContent=buttons[1]||'';$('startGround').hidden=!buttons[1];$('briefNote').textContent=note||'';$('overlay').hidden=false}
 function resetRunway(){ground=true;rollout=false;stars=retrySide=0;delivered=false;warning='';pitch=0;roll=0;vs=0;elapsed=0;x=base.x;z=runways[0].z-runways[0].len/2+95;y=groundLevel(x,z)+GROUND_CLEARANCE;speed=0;hdg=0;drift=runIn=0;missed=false;gear=true;gearProgress=1;brake=false;flaps=10;throttle=0;leg=0;resetSystems();atcNotice='';atcNoticeTime=0;resetStick();keys.clear();needsDraw=true;syncControls();}
-function start(){if(window.matchMedia?.('(pointer:coarse) and (orientation:landscape)').matches){try{document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch{}}initSound();state='ground';resetRunway();say('Sky one. Cleared for takeoff. Climb to six thousand feet. Destination bearing '+fmt(bearing()).split('').join(' '),1);$('overlay').hidden=true;ui()}
+function start(){if(window.matchMedia?.('(pointer:coarse) and (orientation:landscape)').matches){try{document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch{}}initSound();state='ground';resetRunway();say('Sky one. Cleared for takeoff. Climb to six thousand feet. Maintain runway heading.',1);$('overlay').hidden=true;ui()}
 function finish(){delivered=true;state='complete';missionCount++;try{let old=Number(localStorage.getItem('arcade-skybound-missions')||0);localStorage.setItem('arcade-skybound-missions',String(old+1))}catch(e){}show('Mission complete','Supplies delivered!',dest.name+' received your cargo in '+clock()+'.',['Next mission'],''+ '★'.repeat(stars)+' · '+['','Challenging landing','Good landing','Smooth landing'][stars]+'');ui()}
 function fail(reason){
  retrySide=distance()<11500?(runIn||(z<dest.z?1:-1)):0;
@@ -551,7 +624,7 @@ else if(y<=surface){
  let reason=!rw?'Touchdown outside the runway.':!gear||gearProgress<.65?'Landing gear was not down.':speed>103?'Touchdown above 200 knots. Reduce speed.':Math.abs(vs)>19?'Descent too steep. Raise the nose gently.':Math.abs(roll)>42||angle>48?'Aircraft too far sideways. Level the wings and align with the runway.':'';
  if(reason){fail(reason);return}
  rollout=rw===dest;stars=Math.abs(vs)<4.5&&angle<9&&speed<78?3:Math.abs(vs)<10&&angle<22?2:1;
- ground=true;state='ground';gearProgress=1;gear=true;runIn=0;missed=false;y=surface;vs=0;pitch=roll=0;warning='Touchdown · reduce thrust and brake'
+ ground=true;state='ground';gearProgress=1;gear=true;runIn=0;clearCircuit();y=surface;vs=0;pitch=roll=0;warning='Touchdown · reduce thrust and brake'
 }
 if(y>3000){y=3000;vs=Math.min(vs,0);warning='Maximum flight altitude reached'}}
 let ac,engine,filter,targetAlt=6000,targetKt=175,prevHeight=0,airtime=0,lastAlert='',nextVoice=0,nextBeep=0,radio='',radioTime=0,oldGear=false,traffic=[],spoken=new Set(),caption='',captionUntil=0,priority=0,until=0;
@@ -567,7 +640,7 @@ function quiet(){speaking=null;engine?.gain.setTargetAtTime(0,ac.currentTime,.04
 let phase='',nextCourse=0;
 const crossings=[];
 let nextReport=0;
-function resetSystems(){clearance=false;steering=deviation=previousDir=0;lastTurn=-30;crossings.length=0;nextReport=0;nextCourse=0;phase="";targetAlt=6000;targetKt=175;prevHeight=airtime=nextVoice=nextBeep=radioTime=until=captionUntil=0;lastAlert=radio=caption='';oldGear=true;spoken.clear();traffic=[]}
+function resetSystems(){clearCircuit();turnStarted=departureSpoken=false;steering=deviation=previousDir=0;lastTurn=-30;crossings.length=0;nextReport=0;nextCourse=0;phase="";targetAlt=6000;targetKt=175;prevHeight=airtime=nextVoice=nextBeep=radioTime=until=captionUntil=0;lastAlert=radio=caption='';oldGear=true;spoken.clear();traffic=[]}
 const heights=[[500,'Five hundred'],[200,'Two hundred'],[100,'One hundred'],[50,'Fifty'],[40,'Forty'],[30,'Thirty'],[20,'Twenty'],[10,'Ten']];
 function countdown(ft){let call;for(let [n,name] of heights){if(ft>n+35)spoken.delete(n);if(prevHeight>n&&ft<=n&&!spoken.has(n)){spoken.add(n);call=name}}if(call){caption=call.toUpperCase()+' FT';captionUntil=elapsed+.75;say(call,4)}}
 function systems(dt){
@@ -576,10 +649,12 @@ function systems(dt){
  if(ground){if(airtime){if(arrival().landed){until=0;say('Touchdown. Apply brakes, stop and unload supplies.',2)}tone(390,55,.42,0,.21,'Engine');tone(88,25,.65,.09,.26,'Engine')}airtime=prevHeight=0;spoken.clear();traffic=[];return}
  airtime+=dt;let ft=agl()*3.28084,d=distance(),kt=toKnots(speed),peak=0,danger=false,near=false;
  for(let i=1;i<=28;i++){let a=groundLevel(x+Math.sin(hdg*D)*speed*i,z+Math.cos(hdg*D)*speed*i);peak=Math.max(peak,a);if(i<=14-level()*3&&a+45>y+vs*i&&a>y-20)danger=true}
-if((d>6000&&missed)||d>12000){clearance=false;missed=false;runIn=0}
+if(!circuit&&d>12000){clearance=false;runIn=0}
 if(!runIn&&d<11400)runIn=z<dest.z?1:-1;
+sequence(dt,arrival());
 const nav=arrival(),{final,aligned:approach,go}=nav;
-if(go&&!missed){missed=true;until=0;say('Runway passed. Go around and climb.',5);radioTime=elapsed+15}
+if(!departureSpoken&&airtime>=6&&!nav.inbound){departureSpoken=true;let turn=delta(command(),hdg);say((dest.name==='Kiran'&&command()===90?'Begin a right turn toward the south':Math.abs(turn)>165?'Make a half turn to the '+(turn>0?'right':'left'):Math.abs(turn)<8?'Continue':'Turn '+(turn>0?'right':'left'))+'. Heading '+fmt(command()).split('').join(' '),1);radioTime=elapsed+10}
+if(dest.name==='Kiran'&&departureSpoken&&!turnStarted&&airtime>12&&airtime<85&&Math.abs(delta(bearing(),hdg))<=110){turnStarted=true;say('Continue right. Heading '+fmt(command()).split('').join(' '),1);radioTime=elapsed+10}
 if(final&&!radio.startsWith('arrival')&&!go){radio='arrivalEntry';radioTime=0;until=0;window.speechSynthesis?.cancel();speaking=null;}
 let safe=approach&&!dangerAhead();
 function dangerAhead(){for(let i=1;i<=6;i++){let xx=x+Math.sin(hdg*D)*speed*i,zz=z+Math.cos(hdg*D)*speed*i;if(!runwayAt(xx,zz,50)&&groundLevel(xx,zz)>20&&groundLevel(xx,zz)+12>y+vs*i)return true}return false}
@@ -587,6 +662,7 @@ const stageName=final?'final':d<5650?'descent':d<8650?'lower':d<11400?'inbound':
  let alt=({climb:6000,cruise:9500,inbound:8000,lower:6250,descent:4500,final:3500})[stageName];
 if(!final)alt=Math.max(alt,Math.ceil((DATUM+peak*3.28+600)/250)*250);
 targetAlt=final?flightAltitude():Math.min(10000,alt);targetKt=final?135:d<5650?145:d<11400?165:stageName==='climb'?175:195;
+if(go){targetAlt=clamp(Math.ceil((DATUM+peak*3.28+750)/250)*250,5500,9500);targetKt=165}
 phase=stageName;
  traffic=[];
  for(let i=0;i<2+level()*2;i++){let cycle=Math.floor(airtime/90),heli=i%2,dir=heli?-1:1,T=airtime%90-[17,54,34,71,24,46][i],X=dir*T*(heli?44:94)+[-180,620,160,850,-410,550][i],Z=[-1700,1700,-300,3050,-950,1050][i],Y=Math.max(groundLevel(X,Z)+105,[270,800,780,370,455,980][i]);if(cycle){
@@ -600,18 +676,18 @@ phase=stageName;
 
  if(!alert&&elapsed<captionUntil)warning=caption;
  lastAlert=alert;prevHeight=ft;
-let heading=fmt(bearing()).split('').join(' '),msg=(flightAltitude()<targetAlt-200?'Climb to ':flightAltitude()>targetAlt+200?'Descend to ':'Maintain ')+targetAlt+' feet. '+targetKt+' knots. Destination bearing '+heading+'.';
+let heading=fmt(command(nav)).split('').join(' '),msg=(flightAltitude()<targetAlt-200?'Climb to ':flightAltitude()>targetAlt+200?'Descend to ':'Maintain ')+targetAlt+' feet. '+targetKt+' knots. Heading '+heading+'.';
 let id=final?'arrival':stageName;
- const err=delta(final&&Math.abs(nav.dx)<45?nav.course:nav.inbound?nav.aim:bearing(),hdg),dir=Math.abs(err)>(final?6:10)?Math.sign(err):0;
+ const err=delta(command(nav),hdg),dir=Math.abs(err)>(final?6:10)?Math.sign(err):0;
  if(dir!==steering){steering=dir;deviation=0}
  deviation=dir?deviation+dt:0;
  if(final&&ft<=510)radio='arrival';if(final)msg='Final approach. Gear down. Flaps thirty. Aim for one hundred thirty knots.';
- else if(nav.inbound)msg=msg.split('Destination')[0]+' Runway '+fmt(nav.course).split('').join(' ')+'.';
+ else if(nav.inbound)msg=msg.split('Heading')[0]+' Runway '+fmt(nav.course).split('').join(' ')+'.';
  if(!alert&&!go&&(!final||ft>510)&&elapsed>radioTime){
  if(final&&nav.cleared&&!clearance){say('Cleared to land. Aim for one hundred thirty knots.',1);clearance=true;radio=id;radioTime=elapsed+15}
  else if(radio!==id&&stageName!=='climb'){say(msg,1);radio=id;radioTime=elapsed+15;nextReport=elapsed+120}
  else if(steering&&deviation>=4&&elapsed-lastTurn>=(previousDir===-dir?24:15)&&(!final||Math.abs(nav.dx)>45)){
- say((dir>0?'Ease right. ':'Ease left. ')+'Heading '+fmt(nav.inbound?nav.aim:bearing()).split('').join(' '),1);
+ say((dir>0?'Ease right. ':'Ease left. ')+'Heading '+fmt(command(nav)).split('').join(' '),1);
  lastTurn=elapsed;previousDir=dir;radioTime=elapsed+15;deviation=0
  }
 
@@ -621,7 +697,7 @@ let id=final?'arrival':stageName;
 
 
 
- else if(stageName==='cruise'&&d>15500&&elapsed>nextReport){say(Math.round(d/1000)+' kilometers remaining. Destination bearing '+heading+'.',1);nextReport=elapsed+120;radioTime=elapsed+15}
+ else if(stageName==='cruise'&&d>15500&&elapsed>nextReport){say(Math.round(d/1000)+' kilometers remaining. Heading '+heading+'.',1);nextReport=elapsed+120;radioTime=elapsed+15}
  }
 }
 function drawTraffic(){for(let {X,Y,Z,heli,dir,range} of traffic){
