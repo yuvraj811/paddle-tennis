@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101a19">
+  <meta name="theme-color" content="#101a19"><script>try{document.documentElement.dataset.ui=localStorage.getItem("arcade-ui-theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.ui="dark"}</script>
   <title>Paddle Tennis</title>
   <style>
     :root{color-scheme:dark;--bg:#101a19;--panel:#172421;--panel-2:#1e2d29;--ink:#eff8ef;--muted:#9caea6;--line:#34463e;--lime:#d7fba5;--court:#18342c;--court-line:#739a7f;--p1:#d7fba5;--p2:#ffbb78;--ball:#fff8d9;--shadow:0 18px 55px #0004}
@@ -55,16 +55,73 @@
       .court-wrap{height:clamp(245px,calc(100svh - 224px),650px)}
     }
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-  </style>
+  
+  /* Redesigned court and an original slide-up match-control sheet. */
+  [hidden]{display:none!important}.shell{max-width:1120px;padding-bottom:82px;gap:15px}
+  .layout{display:block;max-width:1020px;width:100%;margin:0 auto}
+  .play-card{border-radius:24px;background:linear-gradient(145deg,#20362b,var(--panel));border:1px solid #3e5947;max-width:100%;margin:auto;box-shadow:0 22px 65px #0004}
+  body[data-theme="moon"] .play-card{background:linear-gradient(145deg,#243c53,var(--panel));border-color:#475c80}
+  .scoreboard{padding:15px 24px;border-bottom:0}
+  .court-wrap{background:#182d24;border:7px solid #142c21;border-radius:18px;margin:0 11px;box-shadow:0 6px 0 #0b211a9c,0 15px 30px #071d153a;overflow:hidden}
+  body[data-theme="moon"] .court-wrap{border-color:#122538;background:#16283c}
+  .court-footer{padding:15px 18px 13px;margin-top:5px}
+  .overlay{background:#142b1f50;backdrop-filter:blur(1px)}.overlay-panel{color:#eff8ef;background:#13271ee5;border-color:#afc6a75a;box-shadow:0 14px 55px #0005}
+  .touch-pad{border-radius:16px}
+  .touch-pad-rail{height:9px;background:#0e2016;border:1px solid #365238}
+  .touch-pad-knob{height:19px;border-radius:99px;background:var(--p1);box-shadow:0 0 14px #d7fba573}
+  .sheet-open-trigger{border:1px solid var(--line);background:var(--panel);border-radius:12px;color:var(--muted);min-height:42px;padding:10px 13px;font-size:13px;font-weight:720}
+  .sheet-open-trigger:hover{border-color:var(--p1);color:var(--ink)}
+  .sheet-dock{position:fixed;z-index:40;bottom:0;left:50%;transform:translateX(-50%);width:min(calc(100% - 22px),510px);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;background:var(--panel);box-shadow:0 -8px 35px #0003;display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 17px max(10px,env(safe-area-inset-bottom));min-height:49px;touch-action:none;color:var(--ink);font-size:12px;font-weight:720}
+  .sheet-dock .grab,.sheet-handle .grab{width:42px;height:4px;border-radius:99px;background:var(--muted);opacity:.7}
+  .dock-label{display:flex;align-items:center;gap:6px}.dock-chevron{font-size:15px;line-height:1}
+  .sheet-scrim{position:fixed;inset:0;background:#06140eb0;backdrop-filter:blur(5px);z-index:80}
+  .control-sheet{position:fixed;z-index:81;bottom:0;left:50%;transform:translateX(-50%);width:min(calc(100% - 22px),530px);max-height:min(86svh,750px);background:var(--panel);border:1px solid var(--line);box-shadow:0 -16px 65px #0006;border-radius:27px 27px 0 0;overflow:auto;overscroll-behavior:contain;padding:0 0 max(12px,env(safe-area-inset-bottom));animation:sheet-in .22s cubic-bezier(.2,.8,.3,1)}
+  @keyframes sheet-in{from{transform:translate(-50%,100%)}to{transform:translate(-50%,0)}}
+  .sheet-handle{height:30px;width:100%;background:transparent;border:0;display:flex;justify-content:center;align-items:center;touch-action:none}
+  .sheet-title{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 18px 13px}
+  .sheet-title h2{font-size:24px;font-weight:820;letter-spacing:-.055em;margin:0}
+  .sheet-title .sheet-status{font-size:12px;color:var(--muted);margin:3px 0 0}
+  .sheet-close{width:38px;height:38px;border:1px solid var(--line);background:var(--panel-2);border-radius:11px;font-size:24px;line-height:1;display:grid;place-items:center;flex:none}
+  .control-sheet .settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:0 17px 12px;border:0;background:transparent;box-shadow:none;border-radius:0}
+  .control-sheet .section,.control-sheet .record-wrap{background:var(--panel-2);border:1px solid var(--line);border-radius:15px;padding:12px;gap:9px}
+  .control-sheet .section label,.control-sheet .record-wrap .record{font-size:12px}
+  .control-sheet #difficultySection{grid-column:1/-1}.control-sheet .choice{background:var(--panel);min-height:42px;padding:10px 7px}
+  .control-sheet .choice[aria-pressed="true"]{background:var(--lime);color:#223525;border-color:var(--lime)}
+  .control-sheet .sheet-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;grid-column:1/-1}
+  .sheet-action{display:flex;align-items:center;gap:8px;min-height:52px;text-align:left;border:1px solid var(--line);background:var(--panel-2);padding:10px 12px;border-radius:14px;font-size:13px;font-weight:720}
+  .sheet-action svg{height:20px;width:20px;flex:none;color:var(--muted)}.sheet-action .action-label{display:flex;flex-direction:column;gap:3px}.sheet-action small{font-size:10px;font-weight:600;color:var(--muted)}
+  .control-sheet .stats-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .control-sheet .control-list{grid-column:1/-1;padding:5px 4px 0;gap:8px}
+  .control-sheet .sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;grid-column:1/-1;margin-top:1px}
+  .control-sheet #newMatch{min-height:45px;background:var(--panel-2);border:1px solid var(--line);box-shadow:none;color:var(--ink);width:100%;font-size:13px}
+  .control-sheet #doneSettings{min-height:45px;width:100%;font-size:13px}.control-sheet .sheet-actions .primary{grid-column:auto}
+  body.sheet-open{overflow:hidden}
+  html[data-ui="light"]{color-scheme:light}html[data-ui="light"] body{color-scheme:light;--bg:#f4f8f2;--panel:#fff;--panel-2:#e8f1e5;--ink:#213b2d;--muted:#557260;--line:#d0e1cf;--lime:#d6f7a9;--p1:#268de6;--p2:#ec8d3f;--ball:#86cb45;--shadow:0 14px 55px #32544713;background:radial-gradient(ellipse at 50% 0,#e5f4db 0,#f4f8f2 59%)}
+  html[data-ui="light"] .play-card{background:linear-gradient(145deg,#e5f2df,#fff);border-color:#bed9ba;box-shadow:0 13px 45px #40684922}
+  html[data-ui="light"] .court-wrap{border-color:#b3d8b8;background:#eaf5e8;box-shadow:0 5px 0 #87b58b48,0 12px 26px #48725120}
+  html[data-ui="light"] body[data-theme="moon"] .court-wrap{border-color:#b9d3eb;background:#e7f1fc}
+  html[data-ui="light"] .overlay{background:#e7f4e99c}
+  html[data-ui="light"] .overlay-panel{background:#fcfffbdc;color:#233e2c;border-color:#b7d9b7;box-shadow:0 14px 45px #31644429}
+  html[data-ui="light"] .overlay-kicker,html[data-ui="light"] .overlay p{color:#557260}
+  html[data-ui="light"] .team-score{color:#2579c3}html[data-ui="light"] .right .team-score{color:#b45e21}
+  html[data-ui="light"] .touch-pad-rail{background:#d7e8d2;border-color:#b2cfae}
+  html[data-ui="light"] .touch-pad-knob{box-shadow:0 0 12px #268de66d}
+  html[data-ui="light"] .primary{color:#21382a;box-shadow:0 3px 0 #93b471}
+  html[data-ui="light"] .choice[aria-pressed="true"]{color:#21382a}
+  html[data-ui="light"] .meter div{background:#70a95a}
+  html[data-ui="light"] .sheet-scrim{background:#32493b80}
+  html[data-ui="light"] .sheet-dock{box-shadow:0 -8px 26px #34583d13}
+  html[data-ui="light"] button:focus-visible,html[data-ui="light"] a:focus-visible{outline-color:#5d9855}
+  @media(min-width:701px) and (orientation:landscape){.court-wrap{height:clamp(245px,calc(100dvh - 256px),570px);aspect-ratio:auto}.layout{max-width:min(100%,calc((100dvh - 213px) * 1.7))}.shell{padding-top:17px}.notice{margin-top:0}}
+  @media(max-width:700px) and (orientation:portrait){.shell{padding:10px 9px 72px;gap:10px}.layout{width:100%}.play-card{border-radius:20px}.scoreboard{padding:12px 13px;min-height:53px}.court-wrap{height:clamp(205px,calc(100svh - 278px),640px);aspect-ratio:auto;margin:0 7px;border-width:5px;border-radius:14px}.court-footer{padding:9px 10px 10px;min-height:80px;margin-top:5px}.sheet-open-trigger{min-height:35px;padding:8px 11px;font-size:12px}.control-sheet{width:100%;border-radius:25px 25px 0 0;border-left:0;border-right:0}.sheet-dock{width:calc(100% - 18px)}.control-sheet .settings{padding-inline:13px;gap:10px}.control-sheet .section{padding:10px}.control-sheet .choice{font-size:11px;padding:9px 4px}.control-sheet .sheet-title{padding-inline:15px}.control-sheet .record strong{font-size:17px}.control-sheet .record span{font-size:11px}.notice{font-size:10px}}
+  @media(prefers-reduced-motion:reduce){.control-sheet{animation:none}}
+</style>
 </head>
 <body>
 <main class="shell" id="shell">
   <header>
     <a class="brand" href="../../" title="Back to Arcade Club" aria-label="Back to Arcade Club home"><div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M16 7v18" stroke-dasharray="2 4"/><path d="M9 10v7M23 17v7" stroke-width="3.5"/><circle cx="18" cy="13" r="2" fill="currentColor" stroke="none"/></svg></div><div><small>← Arcade Club</small><h1>Paddle Tennis</h1></div></a>
-    <div class="header-actions">
-      <button class="icon-btn" id="sound" aria-label="Mute sound" title="Mute sound"><svg id="soundIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg></button>
-      <button class="icon-btn" id="fullscreen" aria-label="Enter full screen" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3H3v6M15 3h6v6M3 15v6h6M21 15v6h-6"/></svg></button>
-    </div>
+    <div class="header-actions"><button type="button" class="sheet-open-trigger" id="openSheetTop" aria-label="Open match controls" aria-controls="controlSheet" aria-expanded="false">Settings</button></div>
   </header>
   <div class="layout">
     <section class="card play-card" aria-label="Game court">
@@ -82,35 +139,46 @@
       </div>
       <div class="court-footer"><div class="hint desktop-only"><span class="keys"><kbd>W</kbd><kbd>S</kbd></span> or arrow keys to move</div><div class="touch-pad" id="touchPad" role="slider" tabindex="0" aria-label="Paddle thumb controller" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><div class="touch-pad-label"><span id="touchHint">Drag here</span><span>Thumb control</span></div><div class="touch-pad-rail" id="touchRail"><span class="touch-pad-center"></span><span class="touch-pad-knob"></span></div></div><button class="small-btn" id="pause" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></svg><span>Pause</span></button></div>
     </section>
-    <aside class="card settings" aria-label="Game settings">
-      <h2>Match settings</h2>
-      <div class="section" id="difficultySection"><label>AI difficulty</label><div class="choices three" id="difficulty"><button class="choice" data-difficulty="easy" aria-pressed="false">Easy</button><button class="choice" data-difficulty="normal" aria-pressed="true">Normal</button><button class="choice" data-difficulty="hard" aria-pressed="false">Hard</button></div></div>
-      <div class="section"><label>Court style</label><div class="choices" id="theme"><button class="choice" data-theme="garden" aria-pressed="true">Green court</button><button class="choice" data-theme="moon" aria-pressed="false">Moon court</button></div></div>
-      <div class="divider"></div>
-      <div class="section record-wrap"><div class="record"><span>Longest rally</span><strong id="bestRally">0</strong></div><div class="record"><span id="liveRallyLabel">Current rally</span><strong id="rally">0</strong></div><div class="meter"><div id="rallyMeter"></div></div></div>
-      <div class="section record-wrap"><div class="record"><span>Solo wins</span><strong id="wins">0</strong></div><div class="record"><span>Matches played</span><strong id="played">0</strong></div></div>
-      <div class="divider"></div>
-      <div class="control-list"><div class="control-row desktop-control"><strong>Your paddle</strong><span class="keys"><kbd>W</kbd><kbd>S</kbd><kbd>↑</kbd><kbd>↓</kbd></span></div><div class="control-row desktop-control"><strong>Pause / resume</strong><span class="keys"><kbd>Space</kbd></span></div><div class="control-row touch-instructions"><strong>Touch controls</strong><span id="touchDetail">Use the control strip</span></div></div>
-      <button class="primary" id="newMatch">New match</button>
-    </aside>
+
   </div>
   <p class="notice">Scores, preferences and records are saved on this device.</p>
+  <button type="button" id="sheetDock" class="sheet-dock" aria-controls="controlSheet" aria-expanded="false" aria-label="Swipe up or tap to open match controls"><span class="grab" aria-hidden="true"></span><span class="dock-label">Match controls <span class="dock-chevron" aria-hidden="true">⌃</span></span></button>
+  <div class="sheet-scrim" id="sheetBackdrop" hidden></div>
+  <section class="control-sheet" id="controlSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+    <button type="button" class="sheet-handle" id="sheetHandle" aria-label="Swipe down or tap to close"><span class="grab"></span></button>
+    <div class="sheet-title"><div><h2 id="sheetTitle">Match controls</h2><p class="sheet-status" id="sheetStatus">Adjust your game</p></div><button class="sheet-close" id="closeSheet" type="button" aria-label="Close match controls">×</button></div>
+    <div class="settings">
+      <div class="section"><label>Appearance</label><div class="choices" id="uiTheme"><button class="choice" data-appearance="dark" aria-pressed="true">☾ Dark</button><button class="choice" data-appearance="light" aria-pressed="false">☀ Light</button></div></div>
+      <div class="section"><label>Court style</label><div class="choices" id="theme"><button class="choice" data-theme="garden" aria-pressed="true">Garden</button><button class="choice" data-theme="moon" aria-pressed="false">Moon</button></div></div>
+      <div class="section" id="difficultySection"><label>AI difficulty</label><div class="choices three" id="difficulty"><button class="choice" data-difficulty="easy" aria-pressed="false">Easy</button><button class="choice" data-difficulty="normal" aria-pressed="true">Normal</button><button class="choice" data-difficulty="hard" aria-pressed="false">Hard</button></div></div>
+      <div class="sheet-controls"><button class="sheet-action" id="sound" aria-label="Mute sound" title="Mute sound"><svg id="soundIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg><span class="action-label">Sound<small id="soundStatus">On</small></span></button><button class="sheet-action" id="fullscreen" aria-label="Enter full screen" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3H3v6M15 3h6v6M3 15v6h6M21 15v6h-6"/></svg><span class="action-label">Full screen<small>Expand court</small></span></button></div>
+      <div class="stats-row"><div class="section record-wrap"><div class="record"><span>Longest rally</span><strong id="bestRally">0</strong></div><div class="record"><span id="liveRallyLabel">Current rally</span><strong id="rally">0</strong></div><div class="meter"><div id="rallyMeter"></div></div></div><div class="section record-wrap"><div class="record"><span>Solo wins</span><strong id="wins">0</strong></div><div class="record"><span>Matches played</span><strong id="played">0</strong></div></div></div>
+      <div class="control-list"><div class="control-row desktop-control"><strong>Your paddle</strong><span class="keys"><kbd>W</kbd><kbd>S</kbd><kbd>↑</kbd><kbd>↓</kbd></span></div><div class="control-row desktop-control"><strong>Pause / resume</strong><span class="keys"><kbd>Space</kbd></span></div><div class="control-row touch-instructions"><strong>Touch controls</strong><span id="touchDetail">Use the control strip</span></div></div>
+      <div class="sheet-actions"><button class="primary" id="newMatch">New match</button><button class="primary" id="doneSettings">Done</button></div>
+    </div>
+  </section>
 </main>
 <script>
 (()=>{'use strict';
  const $=id=>document.getElementById(id), canvas=$('court'), ctx=canvas.getContext('2d');
- const W=960,H=540,PW=15,PH=104,PX=33,R=9,WIN=7;
+ const W=960,H=540,PW=23,PH=112,PX=33,R=10,WIN=7;
  const settings={difficulty:'normal',theme:'garden',sound:true,record:0,wins:0,played:0};
  try{Object.assign(settings,JSON.parse(localStorage.getItem('arcade-paddle-v1')||'{}'))}catch(e){}
  delete settings.mode;if(!['easy','normal','hard'].includes(settings.difficulty))settings.difficulty='normal';if(!['garden','moon'].includes(settings.theme))settings.theme='garden';
  const save=()=>{try{localStorage.setItem('arcade-paddle-v1',JSON.stringify(settings))}catch(e){}};
- const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v)); const colors=()=>settings.theme==='moon'?{bg:'#172943',stripe:'#203650',line:'#6c91b5',p1:'#a4d6ff',p2:'#f5a8d7',ball:'#fff3b8'}:{bg:'#18342c',stripe:'#213e34',line:'#739a7f',p1:'#d7fba5',p2:'#ffbb78',ball:'#fff8d9'};
+ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+ const getAppearance=()=>{try{return localStorage.getItem('arcade-ui-theme')==='light'?'light':'dark'}catch(e){return document.documentElement.dataset.ui==='light'?'light':'dark'}};
+ let appearance=getAppearance();
+ function applyAppearance(value,persist=false){appearance=value;document.documentElement.dataset.ui=value;setPressed('uiTheme','appearance',value);document.querySelector('meta[name="theme-color"]')?.setAttribute('content',value==='light'?'#f4f8f2':'#101a19');if(persist)try{localStorage.setItem('arcade-ui-theme',value)}catch(e){}draw()}
+ const colors=()=>appearance==='light'
+ ?(settings.theme==='moon'?{bg:'#edf6ff',stripe:'#dcecfb',line:'#83a3c4',edge:'#c5daef',p1:'#2c92e9',p2:'#f29545',ball:'#91c64e',ballOutline:'#356d3f',shadow:'#4c9258'}:{bg:'#f1faed',stripe:'#dcedda',line:'#79a77e',edge:'#c2dfbf',p1:'#2a94ee',p2:'#f19548',ball:'#94d64b',ballOutline:'#2f7341',shadow:'#538e46'})
+ :(settings.theme==='moon'?{bg:'#213a55',stripe:'#2b4865',line:'#93b7d0',edge:'#122a40',p1:'#9bd8fb',p2:'#ffbc83',ball:'#fff6ce',ballOutline:'#fff8d2',shadow:'#0006'}:{bg:'#244c38',stripe:'#315b43',line:'#a3ce9e',edge:'#173727',p1:'#d8fba7',p2:'#ffbc79',ball:'#fff7da',ballOutline:'#fffbe6',shadow:'#0007'});
  const paddles=[{y:H/2,prev:H/2,velocity:0,target:null},{y:H/2,prev:H/2,velocity:0,target:null}], ball={x:W/2,y:H/2,vx:0,vy:0,speed:0}, keys=new Set(), pointers=new Map(), score=[0,0],touchPad=$('touchPad');
- let state='ready',rally=0,last=0,serveDelay=0,serveDirection=1,trail=[],flash=0,flashSide=0,audio=null,aiTarget=H/2,aiClock=0,portrait=false,padPointer=null,padTarget=null,lastPadValue=-1;
+ let state='ready',rally=0,last=0,serveDelay=0,serveDirection=1,trail=[],flash=0,flashSide=0,audio=null,aiTarget=H/2,aiClock=0,portrait=false,padPointer=null,padTarget=null,lastPadValue=-1,settingsOpen=false,resumeOnClose=false,openedBy=null;
  const profile={easy:{speed:210,delay:.34,error:58,wake:.50},normal:{speed:285,delay:.24,error:32,wake:.48},hard:{speed:430,delay:.13,error:18,wake:.40}};
  function setPressed(group,attr,value){document.querySelectorAll(`#${group} button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===value)))}
- function updateSettings(){setPressed('difficulty','difficulty',settings.difficulty);setPressed('theme','theme',settings.theme);document.body.dataset.theme=settings.theme;updateSound();updateStats()}
- function updateSound(){const b=$('sound');b.setAttribute('aria-label',settings.sound?'Mute sound':'Enable sound');b.title=settings.sound?'Mute sound':'Enable sound';$('soundIcon').innerHTML='<path d="M3 9v6h4l5 4V5L7 9H3z"/>'+(settings.sound?'<path d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/>':'<path d="m16 9 6 6m0-6-6 6"/>')}
+ function updateSettings(){setPressed('difficulty','difficulty',settings.difficulty);setPressed('theme','theme',settings.theme);setPressed('uiTheme','appearance',appearance);document.body.dataset.theme=settings.theme;updateSound();updateStats()}
+ function updateSound(){const b=$('sound');b.setAttribute('aria-label',settings.sound?'Mute sound':'Enable sound');b.title=settings.sound?'Mute sound':'Enable sound';$('soundStatus').textContent=settings.sound?'On':'Off';$('soundIcon').innerHTML='<path d="M3 9v6h4l5 4V5L7 9H3z"/>'+(settings.sound?'<path d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/>':'<path d="m16 9 6 6m0-6-6 6"/>')}
  function updateStats(){$('score1').textContent=score[0];$('score2').textContent=score[1];$('rally').textContent=rally;$('bestRally').textContent=settings.record;$('wins').textContent=settings.wins;$('played').textContent=settings.played;$('rallyMeter').style.width=(Math.min(rally/Math.max(10,settings.record),1)*100)+'%';}
  function initAudio(){if(!settings.sound)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch(e){}}
  function beep(freq=420,dur=.045,type='sine',amp=.035){if(!settings.sound||!audio||audio.state!=='running')return;try{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(amp,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+dur)}catch(e){}}
@@ -119,7 +187,29 @@
  function resetPositions(keepPad=false){paddles.forEach(p=>{p.y=H/2;p.prev=H/2;p.velocity=0;p.target=null});ball.x=W/2;ball.y=H/2;ball.vx=0;ball.vy=0;ball.speed=0;trail=[];aiTarget=H/2;aiClock=0;pointers.clear();keys.clear();if(keepPad&&padPointer!==null&&padTarget!==null){paddles[0].target=padTarget}else{padPointer=null;padTarget=null}}
  function startMatch(){initAudio();score[0]=score[1]=0;rally=0;flash=0;resetPositions();state='serve';serveDelay=.95;serveDirection=Math.random()<.5?-1:1;hideOverlay();$('pause').disabled=false;$('pause').querySelector('span').textContent='Pause';$('matchStatus').textContent='Get ready';updateStats();canvas.focus({preventScroll:true})}
  function launch(){const angle=(Math.random()-.5)*.85;ball.speed=435;ball.vx=serveDirection*ball.speed*Math.cos(angle);ball.vy=ball.speed*Math.sin(angle);state='playing';$('matchStatus').textContent='In play';beep(270,.045)}
- let beforePause='playing';function togglePause(){if(state==='paused'){state=beforePause;hideOverlay();$('pause').querySelector('span').textContent='Pause';$('matchStatus').textContent=state==='serve'?'Get ready':'In play';canvas.focus({preventScroll:true})}else if(state==='playing'||state==='serve'){beforePause=state;state='paused';keys.clear();pointers.clear();padPointer=null;padTarget=null;paddles.forEach(p=>p.target=null);$('pause').querySelector('span').textContent='Resume';$('matchStatus').textContent='Paused';showOverlay('Take a breather','Paused','Your match will be here when you return.','Resume match')}}
+ let beforePause='playing';function togglePause(){if(settingsOpen)return;if(state==='paused'){state=beforePause;hideOverlay();$('pause').querySelector('span').textContent='Pause';$('matchStatus').textContent=state==='serve'?'Get ready':'In play';canvas.focus({preventScroll:true})}else if(state==='playing'||state==='serve'){beforePause=state;state='paused';keys.clear();pointers.clear();padPointer=null;padTarget=null;paddles.forEach(p=>p.target=null);$('pause').querySelector('span').textContent='Resume';$('matchStatus').textContent='Paused';showOverlay('Take a breather','Paused','Your match will be here when you return.','Resume match')}}
+ function openSettings(trigger){
+   if(settingsOpen)return;
+   resumeOnClose=state==='playing'||state==='serve';openedBy=trigger||$('sheetDock');
+   if(resumeOnClose)togglePause();
+   settingsOpen=true;document.body.classList.add('sheet-open');$('controlSheet').hidden=false;$('sheetBackdrop').hidden=false;
+   $('sheetDock').setAttribute('aria-expanded','true');$('openSheetTop').setAttribute('aria-expanded','true');
+   $('sheetStatus').textContent=state==='paused'?'Match paused · Your score is safe':'Adjust your game';
+   $('doneSettings').textContent=resumeOnClose?'Resume match':'Done';
+   $('closeSheet').focus({preventScroll:true});
+ }
+ function closeSettings(resume=true){
+   if(!settingsOpen)return;const shouldResume=resume&&resumeOnClose&&state==='paused';settingsOpen=false;resumeOnClose=false;
+   $('controlSheet').hidden=true;$('sheetBackdrop').hidden=true;document.body.classList.remove('sheet-open');
+   $('sheetDock').setAttribute('aria-expanded','false');$('openSheetTop').setAttribute('aria-expanded','false');
+   if(shouldResume)togglePause();else if(resume&&openedBy)openedBy.focus({preventScroll:true});openedBy=null;
+ }
+ function gesture(button,expected,callback){let firstY=null,pid=null,suppressClick=0;
+   button.addEventListener('pointerdown',e=>{firstY=e.clientY;pid=e.pointerId;try{button.setPointerCapture(pid)}catch(err){}});
+   button.addEventListener('pointerup',e=>{if(e.pointerId!==pid)return;const delta=e.clientY-firstY;firstY=null;pid=null;if(delta*expected>23){suppressClick=Date.now()+300;callback()}});
+   button.addEventListener('pointercancel',()=>{firstY=null;pid=null});
+   button.addEventListener('click',()=>{if(Date.now()>=suppressClick)callback()});
+ }
  function scored(winner){score[winner]++;flash=1;flashSide=winner;beep(winner===0?660:210,.14,'triangle',.045);rally=0;updateStats();if(score[winner]>=WIN){state='over';settings.played++;if(winner===0)settings.wins++;save();updateStats();$('pause').disabled=true;$('matchStatus').textContent='Match over';const title=winner===0?'You win!':'CPU wins!';showOverlay('Match complete',title,`${score[0]} – ${score[1]}  ·  Longest rally: ${settings.record}`,'Play again');return}resetPositions(true);state='serve';serveDelay=1.05;serveDirection=winner===0?1:-1;$('matchStatus').textContent=winner===0?'You score!':'CPU scores!'}
  function movePaddle(p,target,dt,maxSpeed){p.prev=p.y;if(target!==null){const diff=target-p.y;p.y+=clamp(diff,-maxSpeed*dt,maxSpeed*dt)}p.y=clamp(p.y,PH/2+13,H-PH/2-13);p.velocity=(p.y-p.prev)/Math.max(dt,.001)}
  function keyboardMove(p,up,down,dt){if(up===down)return false;p.target=null;movePaddle(p,p.y+(up?-1:1)*700*dt,dt,700);return true}
@@ -142,12 +232,22 @@
  function tick(dt){if(state!=='playing'&&state!=='serve')return;flash=Math.max(0,flash-dt*2.3);updatePaddles(dt);if(state==='serve'){serveDelay-=dt;if(serveDelay<=0)launch();return}const steps=Math.ceil(dt/.0045),d=dt/steps;for(let i=0;i<steps;i++){const oldX=ball.x;ball.x+=ball.vx*d;ball.y+=ball.vy*d;if(ball.y<R+4){ball.y=R+4;ball.vy=Math.abs(ball.vy);beep(190,.032)}else if(ball.y>H-R-4){ball.y=H-R-4;ball.vy=-Math.abs(ball.vy);beep(190,.032)}const l=PX+PW+R,rr=W-PX-PW-R;if(ball.vx<0&&oldX>=l&&ball.x<=l&&Math.abs(ball.y-paddles[0].y)<=PH/2+R)collision(paddles[0],1);else if(ball.vx>0&&oldX<=rr&&ball.x>=rr&&Math.abs(ball.y-paddles[1].y)<=PH/2+R)collision(paddles[1],-1);if(ball.x<-R*2){scored(1);break}if(ball.x>W+R*2){scored(0);break}}
  if(state==='playing'){trail.unshift({x:ball.x,y:ball.y});if(trail.length>8)trail.pop()}}
  function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
- function draw(){syncTouchPad();const c=colors();if(portrait){ctx.setTransform(0,-canvas.height/W,canvas.width/H,0,0,canvas.height)}else{ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}ctx.clearRect(0,0,W,H);ctx.fillStyle=c.bg;ctx.fillRect(0,0,W,H);ctx.globalAlpha=.36;ctx.fillStyle=c.stripe;for(let x=0;x<W;x+=120)ctx.fillRect(x,0,60,H);ctx.globalAlpha=1;
- ctx.strokeStyle=c.line;ctx.lineWidth=2;ctx.globalAlpha=.56;ctx.strokeRect(12,12,W-24,H-24);ctx.setLineDash([5,13]);ctx.beginPath();ctx.moveTo(W/2,12);ctx.lineTo(W/2,H-12);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=.5;ctx.beginPath();ctx.arc(W/2,H/2,77,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(W/2-19,H/2);ctx.lineTo(W/2+19,H/2);ctx.moveTo(W/2,H/2-19);ctx.lineTo(W/2,H/2+19);ctx.stroke();ctx.globalAlpha=1;
- if(flash>0){const grad=ctx.createLinearGradient(flashSide===0?0:W,0,flashSide===0?W/2:W/2,0);grad.addColorStop(0,flashSide===0?c.p1:c.p2);grad.addColorStop(1,'transparent');ctx.globalAlpha=flash*.13;ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
- for(let i=0;i<2;i++){const p=paddles[i],x=i===0?PX:W-PX-PW,col=i===0?c.p1:c.p2;ctx.shadowColor=col;ctx.shadowBlur=15;ctx.fillStyle=col;roundRect(x,p.y-PH/2,PW,PH,7);ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=.45;ctx.fillStyle='#fff';roundRect(x+3,p.y-PH/2+7,3,PH-14,2);ctx.fill();ctx.globalAlpha=1}
- if(state==='playing'||state==='serve'||state==='paused'){for(let i=trail.length-1;i>=1;i--){ctx.globalAlpha=(1-i/trail.length)*.20;ctx.fillStyle=c.ball;ctx.beginPath();ctx.arc(trail[i].x,trail[i].y,R*(1-i*.055),0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;ctx.shadowColor=c.ball;ctx.shadowBlur=15;ctx.fillStyle=c.ball;ctx.beginPath();ctx.arc(ball.x,ball.y,R,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}
- if(state==='serve'){ctx.fillStyle=c.ball;ctx.globalAlpha=.85;ctx.font='700 15px ui-monospace,monospace';ctx.textAlign='center';if(portrait){ctx.save();ctx.translate(W/2,H/2);ctx.rotate(Math.PI/2);ctx.fillText('SERVE',0,-29);ctx.restore()}else{ctx.fillText('SERVE',W/2,H/2-25)}ctx.globalAlpha=1;ctx.strokeStyle=c.ball;ctx.lineWidth=2;ctx.beginPath();ctx.arc(W/2,H/2,27,-Math.PI/2,-Math.PI/2+(1-clamp(serveDelay/1.05,0,1))*Math.PI*2);ctx.stroke()}}
+ function draw(){syncTouchPad();const c=colors();if(portrait){ctx.setTransform(0,-canvas.height/W,canvas.width/H,0,0,canvas.height)}else{ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
+ ctx.clearRect(0,0,W,H);const base=ctx.createLinearGradient(0,0,W,H);base.addColorStop(0,c.bg);base.addColorStop(1,c.stripe);ctx.fillStyle=base;ctx.fillRect(0,0,W,H);
+ ctx.globalAlpha=.64;ctx.fillStyle=c.stripe;for(let x=0;x<W;x+=120)ctx.fillRect(x,0,60,H);ctx.globalAlpha=1;
+ const shade=ctx.createLinearGradient(0,0,0,H);shade.addColorStop(0,appearance==='light'?'#ffffffaa':'#ffffff0e');shade.addColorStop(.52,'#ffffff00');shade.addColorStop(1,appearance==='light'?'#9ecaa51b':'#061a163c');ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle=c.line;ctx.lineWidth=1.6;ctx.globalAlpha=.8;roundRect(13,13,W-26,H-26,10);ctx.stroke();
+ ctx.setLineDash([6,11]);ctx.beginPath();ctx.moveTo(W/2,14);ctx.lineTo(W/2,H-14);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=.58;ctx.beginPath();ctx.arc(W/2,H/2,76,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+ if(flash>0){const grad=ctx.createLinearGradient(flashSide===0?0:W,0,W/2,0);grad.addColorStop(0,flashSide===0?c.p1:c.p2);grad.addColorStop(1,'transparent');ctx.globalAlpha=flash*.14;ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
+ for(let i=0;i<2;i++){const p=paddles[i],x=i===0?PX:W-PX-PW,col=i===0?c.p1:c.p2;
+   ctx.shadowColor=c.shadow;ctx.shadowBlur=9;ctx.shadowOffsetX=3;ctx.shadowOffsetY=4;ctx.fillStyle=col;roundRect(x,p.y-PH/2,PW,PH,PW/2);ctx.fill();
+   ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;ctx.strokeStyle=appearance==='light'?'#ffffffa5':'#fff6';ctx.lineWidth=1.3;ctx.stroke();
+   ctx.globalAlpha=.53;ctx.fillStyle='#fff';roundRect(x+4,p.y-PH/2+8,Math.max(4,PW*.24),PH-16,4);ctx.fill();ctx.globalAlpha=1;
+ }
+ if(state==='playing'||state==='serve'||state==='paused'){for(let i=trail.length-1;i>=1;i--){ctx.globalAlpha=(1-i/trail.length)*.24;ctx.fillStyle=c.ball;ctx.beginPath();ctx.arc(trail[i].x,trail[i].y,R*(1-i*.055),0,Math.PI*2);ctx.fill()}
+ ctx.globalAlpha=1;ctx.shadowColor=c.ball;ctx.shadowBlur=appearance==='light'?14:19;ctx.fillStyle=c.ball;ctx.beginPath();ctx.arc(ball.x,ball.y,R,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=c.ballOutline;ctx.lineWidth=appearance==='light'?1.7:1;ctx.stroke();ctx.globalAlpha=.75;ctx.beginPath();ctx.arc(ball.x-R*.28,ball.y-R*.31,R*.27,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.globalAlpha=1}
+ if(state==='serve'){ctx.fillStyle=appearance==='light'?'#3a6b43':c.ball;ctx.globalAlpha=.88;ctx.font='700 15px ui-monospace,monospace';ctx.textAlign='center';if(portrait){ctx.save();ctx.translate(W/2,H/2);ctx.rotate(Math.PI/2);ctx.fillText('SERVE',0,-31);ctx.restore()}else{ctx.fillText('SERVE',W/2,H/2-28)}ctx.globalAlpha=1;ctx.strokeStyle=c.line;ctx.lineWidth=2;ctx.beginPath();ctx.arc(W/2,H/2,29,-Math.PI/2,-Math.PI/2+(1-clamp(serveDelay/1.05,0,1))*Math.PI*2);ctx.stroke()}
+ }
  function resize(){const dpr=Math.min(2,window.devicePixelRatio||1),rect=canvas.getBoundingClientRect();portrait=!!window.matchMedia?.('(max-width: 700px) and (orientation: portrait)').matches;canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));$('touchHint').textContent='Slide here';$('touchDetail').textContent='Drag the strip below the court';draw()}
  function frame(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;tick(dt);draw();requestAnimationFrame(frame)}
  function pointerPos(e){const r=canvas.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;return portrait?{x:(1-v)*W,y:u*H}:{x:u*W,y:v*H}}
@@ -160,15 +260,19 @@
  function endPad(e){if(e.pointerId===padPointer){padPointer=null;padTarget=null}}
  touchPad.addEventListener('pointerup',endPad);touchPad.addEventListener('pointercancel',endPad);touchPad.addEventListener('lostpointercapture',endPad);
  const endPointer=e=>{if(pointers.has(e.pointerId)){pointers.delete(e.pointerId)}};canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);
- window.addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&e.key===' ')return;const k=e.key.toLowerCase();if(['w','s','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)){e.preventDefault();if(k===' '&&!e.repeat){if(state==='ready'||state==='over')startMatch();else togglePause()}else if(k!==' ')keys.add(k)}});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{keys.clear();if(state==='playing'||state==='serve')togglePause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&(state==='playing'||state==='serve'))togglePause()});
- $('overlayAction').addEventListener('click',()=>state==='paused'?togglePause():startMatch());$('newMatch').addEventListener('click',startMatch);$('pause').addEventListener('click',togglePause);$('sound').addEventListener('click',()=>{settings.sound=!settings.sound;save();updateSound();initAudio();if(settings.sound)beep(440,.07)});
+ window.addEventListener('keydown',e=>{if(settingsOpen){if(e.key==='Escape'){e.preventDefault();closeSettings()}return}if(e.target.tagName==='BUTTON'&&e.key===' ')return;const k=e.key.toLowerCase();if(['w','s','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)){e.preventDefault();if(k===' '&&!e.repeat){if(state==='ready'||state==='over')startMatch();else togglePause()}else if(k!==' ')keys.add(k)}});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{keys.clear();if(state==='playing'||state==='serve')togglePause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&(state==='playing'||state==='serve'))togglePause()});
+ $('overlayAction').addEventListener('click',()=>state==='paused'?togglePause():startMatch());$('newMatch').addEventListener('click',()=>{closeSettings(false);startMatch()});$('pause').addEventListener('click',togglePause);$('sound').addEventListener('click',()=>{settings.sound=!settings.sound;save();updateSound();initAudio();if(settings.sound)beep(440,.07)});
  $('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('shell').requestFullscreen)await $('shell').requestFullscreen();else $('fullscreen').title='Full screen is not supported by this browser'}catch(e){}});document.addEventListener('fullscreenchange',()=>{$('fullscreen').setAttribute('aria-label',document.fullscreenElement?'Exit full screen':'Enter full screen');requestAnimationFrame(resize)});if(!$('shell').requestFullscreen)$('fullscreen').style.display='none';
 
- $('difficulty').addEventListener('click',e=>{const b=e.target.closest('[data-difficulty]');if(!b||b.disabled||b.dataset.difficulty===settings.difficulty)return;settings.difficulty=b.dataset.difficulty;save();updateSettings();resetToReady()});
+ $('difficulty').addEventListener('click',e=>{const b=e.target.closest('[data-difficulty]');if(!b||b.disabled||b.dataset.difficulty===settings.difficulty)return;settings.difficulty=b.dataset.difficulty;aiClock=0;save();updateSettings()});
  $('theme').addEventListener('click',e=>{const b=e.target.closest('[data-theme]');if(!b)return;settings.theme=b.dataset.theme;save();updateSettings();draw()});
+ $('uiTheme').addEventListener('click',e=>{const b=e.target.closest('[data-appearance]');if(b)applyAppearance(b.dataset.appearance,true)});
+ window.addEventListener('storage',e=>{if(e.key==='arcade-ui-theme')applyAppearance(getAppearance())});window.addEventListener('pageshow',()=>applyAppearance(getAppearance()));
+ gesture($('sheetDock'),-1,()=>openSettings($('sheetDock')));gesture($('sheetHandle'),1,()=>closeSettings());
+ $('openSheetTop').addEventListener('click',()=>openSettings($('openSheetTop')));$('closeSheet').addEventListener('click',()=>closeSettings());$('doneSettings').addEventListener('click',()=>closeSettings());$('sheetBackdrop').addEventListener('click',()=>closeSettings());
  function resetToReady(){state='ready';score[0]=score[1]=0;rally=0;flash=0;resetPositions();$('pause').disabled=true;$('matchStatus').textContent='Ready';updateStats();showOverlay('Ready to rally?','Game on.','First to 7 points takes the match.','Start match')}
- window.PaddleTennis={start:startMatch,pause:togglePause,reset:resetToReady,getState:()=>({state,score:[...score],rally,mode:'solo',difficulty:settings.difficulty})};
- updateSettings();resize();if('ResizeObserver' in window)new ResizeObserver(resize).observe($('courtWrap'));window.addEventListener('resize',resize);requestAnimationFrame(frame);
+ window.PaddleTennis={start:startMatch,pause:togglePause,reset:resetToReady,getState:()=>({state,score:[...score],rally,mode:'solo',difficulty:settings.difficulty,appearance,settingsOpen})};
+ document.documentElement.dataset.ui=appearance;updateSettings();resize();if('ResizeObserver' in window)new ResizeObserver(resize).observe($('courtWrap'));window.addEventListener('resize',resize);requestAnimationFrame(frame);
 })();
 </script>
 </body>
