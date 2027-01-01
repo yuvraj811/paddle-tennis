@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111d19">
+<meta name="theme-color" content="#111d19"><script>try{document.documentElement.dataset.ui=localStorage.getItem("arcade-ui-theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.ui="dark"}</script>
 <meta name="description" content="Arcade Club — peaceful, purposeful games for all generations.">
 <title>Arcade Club — Play for good</title>
 <style>
@@ -25,14 +25,54 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:10px;bo
 @media(max-width:900px){.shell{padding:0 20px 32px}.header{height:72px}.brand{font-size:21px}.brand-mark{height:38px;width:38px}.hero{min-height:270px}.hero-art{min-height:270px}.hero-copy{padding-left:26px}.hero h2{font-size:clamp(38px,6.2vw,58px)}.category-grid{gap:11px}.category{min-height:158px;padding:13px}.category h3{font-size:16px}.category p{font-size:11px}.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){html{scroll-padding-top:74px}.shell{padding:0 13px calc(90px + env(safe-area-inset-bottom))}.header{height:64px;gap:10px}.desktop-nav{display:none}.brand{font-size:20px;gap:9px}.brand-mark{height:34px;width:34px;border-radius:10px}.purpose-btn{font-size:11px;padding:8px 10px}.view{padding-top:22px}.intro{margin-bottom:17px;display:block}.intro h1{font-size:clamp(32px,8vw,44px)}.intro p{font-size:13px;margin-top:8px}.safety{display:none}.hero{grid-template-columns:1fr .78fr;min-height:220px;border-radius:18px}.hero-copy{padding:19px 0 21px 17px}.kicker{font-size:9px;letter-spacing:.08em;margin-bottom:9px}.hero h2{font-size:clamp(31px,8.6vw,42px)}.hero p{font-size:12px;margin:9px 0 16px;max-width:185px}.btn{font-size:13px;padding:11px 16px;min-height:43px}.hero-art{min-height:220px}.court{width:115%;margin-right:-28%;border-width:5px;border-radius:13px;transform:perspective(650px) rotateX(14deg) rotateY(-12deg) rotateZ(-15deg);box-shadow:0 12px 0 #10271b90,0 18px 34px #07160b80}.hero-tag{bottom:18%;right:6%;font-size:9px;padding:7px 8px;border-radius:7px}.court .scores{font-size:12px}.section{margin-top:25px}.section-head{margin-bottom:11px}.section-head h2{font-size:21px}.text-btn{font-size:12px}.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.category{padding:12px;min-height:145px;border-radius:15px}.category h3{font-size:16px;margin-bottom:3px}.category p{font-size:11px}.category .chevron{font-size:19px;right:10px;bottom:14px}.category-art{height:72px}.game-grid{gap:10px}.game-card{min-height:139px;padding:12px;gap:10px;border-radius:13px}.game-head{gap:8px}.glyph{width:36px;height:36px;font-size:19px;border-radius:9px}.game-card h3{font-size:13px}.game-card p,.skill{font-size:11px}.planned{font-size:10px}.game-footer{flex-wrap:wrap}.play-small{padding:6px 11px}.purpose{margin-top:24px;padding:17px;border-radius:16px;gap:12px}.purpose h2{font-size:18px}.purpose p{font-size:12px}.sprout{transform:scale(.8);margin-left:-7px;margin-right:-7px}.subhead{gap:10px;margin-bottom:18px}.subhead h1{font-size:36px}.search{max-width:none}.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:12px}.filters::-webkit-scrollbar{display:none}.filter{padding:9px 13px;flex:none}.records{padding:17px}.record-grid{gap:7px}.stat{padding:13px 9px;min-width:0}.stat strong{font-size:24px}.stat span{font-size:11px}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:20;justify-content:space-evenly;align-items:center;padding:6px 9px max(8px,env(safe-area-inset-bottom));background:#111d19f5;backdrop-filter:blur(15px);border-top:1px solid var(--line)}.mobile-nav .nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;min-height:53px;width:29%;gap:4px;padding:4px 11px}.mobile-nav .nav-btn[aria-current="page"]{background:transparent;color:var(--lime)}footer{font-size:10px;line-height:1.4;margin-top:24px}}
 @media(max-width:350px){.shell{padding-inline:10px}.hero-copy{padding-left:13px}.hero h2{font-size:30px}.hero p{font-size:11px}.category h3{font-size:14px}.category p{font-size:10px}.game-grid{grid-template-columns:1fr}.game-card{min-height:110px}.brand{font-size:18px}.purpose-btn{font-size:10px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Shared appearance preference across the arcade and its games. */
+.header-actions{display:flex;align-items:center;gap:8px;flex:none}
+.theme-toggle{display:grid;place-items:center;min-width:41px;height:41px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:11px;font-size:21px;line-height:1;font-weight:600}
+.theme-toggle:hover{border-color:var(--lime)}
+.hero h2{color:#f4f8ee}
+html[data-ui="light"]{color-scheme:light;--bg:#f5f8f3;--panel:#fff;--panel2:#e5eee2;--line:#d2e2d3;--ink:#213b2b;--muted:#546c5c;--lime:#d6f7a9;--shadow:0 16px 42px #28523c12}
+html[data-ui="light"] .nav-btn:hover,html[data-ui="light"] .nav-btn[aria-current="page"],html[data-ui="light"] .text-btn,html[data-ui="light"] .safety,html[data-ui="light"] .stat strong{color:#376d37}
+html[data-ui="light"] .purpose-btn:hover,html[data-ui="light"] .theme-toggle:hover{border-color:#5a8c57;color:#376d37}
+html[data-ui="light"] .game-card.ready{background:linear-gradient(140deg,#e2f0dd,#fff);border-color:#9cbd93}
+html[data-ui="light"] .purpose{background:linear-gradient(125deg,#e4f1db,#f8fdf6);border-color:#b7d3b1}
+html[data-ui="light"] .mobile-nav{background:#f8fbf7f5}
+html[data-ui="light"] .mobile-nav .nav-btn[aria-current="page"]{color:#376d37}
+html[data-ui="light"] .search:focus-within{border-color:#5d9358}
+html[data-ui="light"] :focus-visible{outline-color:#5a9252}
+html[data-ui="light"] .safety i{background:#6da55e}
+html[data-ui="light"] .category{color:#f4f8ee}
+.court .paddle{width:4.2%;height:25%;border-radius:99px}
+.header-brand-wrap{display:flex;align-items:center;gap:10px;min-width:0}
+.drawer-button{height:39px;width:39px;background:var(--panel);border:1px solid var(--line);border-radius:10px;display:grid;place-content:center;gap:4px;flex:none}
+.drawer-button i{width:16px;height:2px;border-radius:3px;background:var(--ink);display:block}
+.drawer-button i:last-child{width:11px}
+.drawer-button:hover{border-color:var(--muted)}
+.settings-scrim{position:fixed;inset:0;background:#06130db0;backdrop-filter:blur(3px);z-index:101}
+.settings-drawer{position:fixed;top:0;bottom:0;left:0;width:min(88vw,342px);background:var(--bg);border-right:1px solid var(--line);box-shadow:20px 0 65px #0004;z-index:102;padding:max(20px,env(safe-area-inset-top)) 19px 22px;display:flex;flex-direction:column;gap:24px;overflow-y:auto;animation:drawer-in .23s cubic-bezier(.2,.75,.3,1)}
+@keyframes drawer-in{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+.drawer-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.drawer-top h2{font-size:25px;letter-spacing:-.05em;margin:0}.drawer-close{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:24px;line-height:1}
+.drawer-section{background:var(--panel);border:1px solid var(--line);border-radius:17px;display:flex;flex-direction:column;gap:13px;padding:17px}
+.drawer-section h3{margin:0;font-size:16px;letter-spacing:-.02em}
+.drawer-section p{margin:0;font-size:12px;color:var(--muted);line-height:1.45}
+.appearance-choice{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.appearance-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:13px 8px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);font-size:13px;font-weight:730;color:var(--ink)}
+.appearance-btn[aria-pressed="true"]{background:#d6f7a9;border-color:#d6f7a9;color:#253d2a}
+.appearance-btn .symbol{font-size:19px;line-height:1}
+body.drawer-open{overflow:hidden}
+@media(max-width:650px){.header-brand-wrap{gap:7px}.drawer-button{height:34px;width:34px}.brand-mark{width:31px;height:31px;border-radius:9px}.brand{font-size:19px;gap:7px}.header-actions{gap:5px}}
+@media(max-width:350px){.brand-mark{display:none}.brand{font-size:18px}.drawer-button{width:31px;height:31px}}
+
+@media(max-width:650px){.theme-toggle{min-width:34px;height:35px;border-radius:10px;font-size:19px}.header-actions{gap:5px}.purpose-btn{font-size:11px;padding:8px}.hero-tag{box-shadow:0 4px 14px #0002}}
+@media(max-width:350px){.purpose-btn{font-size:10px;padding:7px}.theme-toggle{min-width:31px;height:32px}.header-actions{gap:4px}.brand{gap:6px}}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="header">
-<a class="brand" href="#home" data-nav="home" aria-label="Arcade Club home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Arcade Club</a>
+<div class="header-brand-wrap"><button class="drawer-button" id="openSettings" type="button" aria-label="Open settings" aria-controls="settingsDrawer" aria-expanded="false"><i></i><i></i><i></i></button><a class="brand" href="#home" data-nav="home" aria-label="Arcade Club home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Arcade Club</a></div>
 <nav class="nav desktop-nav" aria-label="Main navigation"><button class="nav-btn" data-nav="home" aria-current="page">Home</button><button class="nav-btn" data-nav="games">All games</button><button class="nav-btn" data-nav="records">Records</button></nav>
-<button class="purpose-btn" data-nav="purpose">Our purpose</button>
+<div class="header-actions"><button class="purpose-btn" data-nav="purpose">Our purpose</button></div>
 </header>
 <main>
 <section id="homeView" class="view" aria-label="Home">
@@ -53,9 +93,18 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:10px;bo
 <footer><span>Arcade Club · Made for meaningful play.</span><span>Independent game project</span></footer>
 </div>
 <nav class="mobile-nav" aria-label="Mobile navigation"><button class="nav-btn" data-nav="home" aria-current="page"><span class="tab-icon" aria-hidden="true">⌂</span>Home</button><button class="nav-btn" data-nav="games"><span class="tab-icon" aria-hidden="true">▦</span>All games</button><button class="nav-btn" data-nav="records"><span class="tab-icon" aria-hidden="true">♜</span>Records</button></nav>
+<div id="settingsScrim" class="settings-scrim" hidden></div>
+<aside id="settingsDrawer" class="settings-drawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden><div class="drawer-top"><h2 id="settingsTitle">Settings</h2><button id="closeSettings" class="drawer-close" type="button" aria-label="Close settings">×</button></div><section class="drawer-section"><h3>Appearance</h3><p>Changes apply to the arcade and its games.</p><div class="appearance-choice" role="group" aria-label="Appearance"><button class="appearance-btn" data-appearance="dark" aria-pressed="true"><span class="symbol" aria-hidden="true">☾</span> Dark</button><button class="appearance-btn" data-appearance="light" aria-pressed="false"><span class="symbol" aria-hidden="true">☀</span> Light</button></div></section></aside>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
+function getAppearance(){try{return localStorage.getItem('arcade-ui-theme')==='light'?'light':'dark'}catch(e){return document.documentElement.dataset.ui==='light'?'light':'dark'}}
+function applyAppearance(value,persist=false){document.documentElement.dataset.ui=value;document.querySelectorAll('[data-appearance]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.appearance===value)));document.querySelector('meta[name="theme-color"]')?.setAttribute('content',value==='light'?'#f5f8f3':'#111d19');if(persist)try{localStorage.setItem('arcade-ui-theme',value)}catch(e){}}
+function openSettings(){ $('settingsDrawer').hidden=false;$('settingsScrim').hidden=false;$('openSettings').setAttribute('aria-expanded','true');document.body.classList.add('drawer-open');$('closeSettings').focus({preventScroll:true}) }
+function closeSettings(){ $('settingsDrawer').hidden=true;$('settingsScrim').hidden=true;$('openSettings').setAttribute('aria-expanded','false');document.body.classList.remove('drawer-open');$('openSettings').focus({preventScroll:true}) }
+$('openSettings').addEventListener('click',openSettings);$('closeSettings').addEventListener('click',closeSettings);$('settingsScrim').addEventListener('click',closeSettings);
+$('settingsDrawer').addEventListener('click',e=>{const b=e.target.closest('[data-appearance]');if(b)applyAppearance(b.dataset.appearance,true)});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settingsDrawer').hidden)closeSettings()});window.addEventListener('storage',e=>{if(e.key==='arcade-ui-theme')applyAppearance(getAppearance())});window.addEventListener('pageshow',()=>applyAppearance(getAppearance()));applyAppearance(getAppearance());
 const data=[
 ['Paddle Tennis','retro','●','Rally against the AI','Reflexes','games/paddle-tennis/'],
 ['Snake','retro','▦','Grow and avoid obstacles','Coordination'],
